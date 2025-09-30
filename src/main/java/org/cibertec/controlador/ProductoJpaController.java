@@ -1,0 +1,59 @@
+package org.cibertec.controlador;
+
+import java.io.Serializable;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.Persistence;
+import javax.persistence.TypedQuery;
+import org.cibertec.model.Producto;
+
+public class ProductoJpaController  implements Serializable{
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	private EntityManager em;
+	private EntityManagerFactory emf = Persistence.createEntityManagerFactory("LPII_Sesion04_MV_GIT");
+	
+	public ProductoJpaController(EntityManagerFactory emf) {
+		super();
+		this.emf = emf;
+	}
+
+	public EntityManager getEntityManager() {
+		return emf.createEntityManager();
+	}
+
+	public ProductoJpaController() {
+
+	}
+	
+	public void registrar(Producto data) throws Exception{
+		em = getEntityManager();
+		em.getTransaction().begin();
+		em.persist(data);
+		em.getTransaction().commit();
+		em.close();
+	}
+	
+	public List<Producto> findAllProductos() {
+		em = getEntityManager();
+		em.getTransaction().begin();
+		TypedQuery<Producto> p = em.createQuery("select p from Producto p", Producto.class);
+		List<Producto> res = p.getResultList();
+		em.getTransaction().commit();
+		em.close();
+		return res;
+	}
+	public Producto buscarById(int codigo) {
+		em = getEntityManager();
+		em.getTransaction().begin();
+		Producto prod = em.find(Producto.class, codigo);
+		em.getTransaction().commit();
+		em.close();
+		return prod;
+	}
+}
